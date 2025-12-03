@@ -14,7 +14,7 @@
 </ItemGroup>
  
 	<ItemGroup>
-<!-- MSBuild (SYSTEM MSBuild ONLY - No runtime copy) -->
+<!-- MSBuild (SYSTEM MSBuild ONLY - No runtime copy)! -->
 <PackageReference Include="Microsoft.Build" Version="18.0.2" ExcludeAssets="runtime" />
 <PackageReference Include="Microsoft.Build.Framework" Version="18.0.2" ExcludeAssets="runtime" />
 <PackageReference Include="Microsoft.Build.Locator" Version="1.10.12" />
