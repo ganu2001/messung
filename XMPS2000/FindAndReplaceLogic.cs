@@ -62,7 +62,7 @@ namespace XMPS2000
                 }
                 else if (skipedElementId.Count == findBlock.Item2.Count && IsProjectUpdated == false)
                 {
-                    MessageBox.Show("The Element is not Present in Ladder Window", "XMPS2000", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("The Element is not Present in Ladder Window Test Check", "XMPS2000", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     skipedElementId.Clear();
                     if (!IsProjectUpdated)
                         _objParent.Refresh();

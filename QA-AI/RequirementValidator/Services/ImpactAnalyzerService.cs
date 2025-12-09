@@ -263,6 +263,11 @@
 
 using System;
 using System.Collections.Generic;
+<<<<<<< Updated upstream
+=======
+using System.IO;
+using System.Linq;
+>>>>>>> Stashed changes
 using RequirementValidator.Models;
 
 namespace RequirementValidator.Services
@@ -270,10 +275,21 @@ namespace RequirementValidator.Services
     public class ImpactAnalyzerService
     {
         private readonly DependencyAnalyzer _dependencyAnalyzer;
+<<<<<<< Updated upstream
 
         public ImpactAnalyzerService(string solutionPath)
         {
             _dependencyAnalyzer = new DependencyAnalyzer(solutionPath);
+=======
+        private readonly CodeChangeAnalyzer _codeChangeAnalyzer;
+        private readonly string _solutionPath;
+
+        public ImpactAnalyzerService(string solutionPath)
+        {
+            _solutionPath = Path.GetFullPath(solutionPath);
+            _dependencyAnalyzer = new DependencyAnalyzer(_solutionPath);
+            _codeChangeAnalyzer = new CodeChangeAnalyzer(_solutionPath);
+>>>>>>> Stashed changes
         }
 
         public ImpactAnalysis AnalyzeImpact(string changedFile)
@@ -284,6 +300,7 @@ namespace RequirementValidator.Services
                 AnalysisDate = DateTime.Now
             };
 
+<<<<<<< Updated upstream
             // 1. Reverse dependencies: who is using this file's symbols?
             var reverseDeps = _dependencyAnalyzer.GetReverseDependencies(changedFile);
             analysis.ReverseDependencies.AddRange(reverseDeps);
@@ -293,10 +310,41 @@ namespace RequirementValidator.Services
 
             // 3. (Optional) Infer high-level features from file names & relationships
             analysis.AffectedFeatures.AddRange(InferFeaturesFromDependencies(reverseDeps, changedFile));
+=======
+            // 1 ? Detect exact changed lines using git diff
+            var codeChanges = _codeChangeAnalyzer.AnalyzeChangesRelativeToHead(changedFile);
+
+            // If no diff found, fallback to entire file
+            if (codeChanges.Count == 0)
+            {
+                int totalLines = File.ReadAllLines(changedFile).Length;
+                codeChanges.Add(new CodeChange
+                {
+                    FilePath = changedFile,
+                    StartLine = 1,
+                    EndLine = totalLines,
+                    Kind = "Modified",
+                    Summary = "Entire file considered changed (git diff returned nothing)"
+                });
+            }
+
+            analysis.CodeChanges.AddRange(codeChanges);
+
+            // 2 ? Find all dependent files using Roslyn deep analysis
+            var reverseDeps = _dependencyAnalyzer.GetReverseDependencies(changedFile);
+            analysis.ReverseDependencies.AddRange(reverseDeps);
+
+            // 3 ? Map each changed line ? impacted files + impacted lines
+            MapChangedLinesToImpacts(analysis, reverseDeps);
+
+            // 4 ? Risk level
+            analysis.RiskLevel = CalculateRisk(reverseDeps.Count);
+>>>>>>> Stashed changes
 
             return analysis;
         }
 
+<<<<<<< Updated upstream
         private RiskLevel CalculateRisk(int dependencyCount)
         {
             if (dependencyCount >= 8) return RiskLevel.High;
@@ -330,9 +378,49 @@ namespace RequirementValidator.Services
             }
 
             return features;
+=======
+        private void MapChangedLinesToImpacts(
+            ImpactAnalysis analysis, List<FileDependency> reverseDeps)
+        {
+            foreach (var block in analysis.CodeChanges)
+            {
+                for (int changedLine = block.StartLine; changedLine <= block.EndLine; changedLine++)
+                {
+                    var li = new LineImpact { ChangedLine = changedLine };
+
+                    foreach (var dep in reverseDeps)
+                    {
+                        foreach (int impactLine in dep.LineNumbers)
+                        {
+                            li.Impacts.Add(new ImpactedLocation
+                            {
+                                FilePath = dep.FilePath,
+                                LineNumber = impactLine,
+                                Relationship = dep.Relationship
+                            });
+                        }
+                    }
+
+                    analysis.LineImpacts.Add(li);
+                }
+            }
+        }
+
+        private RiskLevel CalculateRisk(int count)
+        {
+            if (count >= 10) return RiskLevel.High;
+            if (count >= 3) return RiskLevel.Medium;
+            return RiskLevel.Low;
+>>>>>>> Stashed changes
         }
     }
 }
 
 
 
+<<<<<<< Updated upstream
+=======
+
+
+
+>>>>>>> Stashed changes

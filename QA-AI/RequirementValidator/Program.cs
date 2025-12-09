@@ -67,6 +67,12 @@ namespace RequirementValidator
             }
         }
 
+<<<<<<< Updated upstream
+=======
+        // ---------------------------------------
+        // PATH HELPERS
+        // ---------------------------------------
+>>>>>>> Stashed changes
         private static string GetSolutionPath(string[] args, int slnArgIndex)
         {
             if (args.Length > slnArgIndex && args[slnArgIndex].EndsWith(".sln"))
@@ -94,6 +100,13 @@ namespace RequirementValidator
             throw new FileNotFoundException("Solution file not found. Pass a .sln file explicitly.");
         }
 
+<<<<<<< Updated upstream
+=======
+        // ---------------------------------------
+        // COMMAND IMPLEMENTATIONS
+        // ---------------------------------------
+
+>>>>>>> Stashed changes
         private static void CreateRequirement(string[] args)
         {
             if (args.Length < 3)
@@ -127,10 +140,14 @@ namespace RequirementValidator
 
             var tracker = new RequirementTracker();
             var validator = new RequirementValidatorService(
+<<<<<<< Updated upstream
                 tracker,
                 new TestCoverageValidator(),
                 new ImpactAnalyzerService(solutionPath)
             );
+=======
+                tracker, new TestCoverageValidator(), new ImpactAnalyzerService(solutionPath));
+>>>>>>> Stashed changes
 
             var result = validator.ValidateRequirement(requirementId, solutionPath);
 
@@ -144,10 +161,14 @@ namespace RequirementValidator
 
             var tracker = new RequirementTracker();
             var validator = new RequirementValidatorService(
+<<<<<<< Updated upstream
                 tracker,
                 new TestCoverageValidator(),
                 new ImpactAnalyzerService(solutionPath)
             );
+=======
+                tracker, new TestCoverageValidator(), new ImpactAnalyzerService(solutionPath));
+>>>>>>> Stashed changes
 
             var results = validator.ValidateAllRequirements(solutionPath);
 
@@ -157,9 +178,13 @@ namespace RequirementValidator
             int failed = results.Count - passed;
 
             foreach (var result in results)
+<<<<<<< Updated upstream
             {
                 PrintResult(result.RequirementId, result);
             }
+=======
+                PrintResult(result.RequirementId, result);
+>>>>>>> Stashed changes
 
             Console.WriteLine($"\nSummary: {passed} passed, {failed} failed");
             Environment.Exit(failed > 0 ? 1 : 0);
@@ -178,10 +203,14 @@ namespace RequirementValidator
 
             var tracker = new RequirementTracker();
             var validator = new RequirementValidatorService(
+<<<<<<< Updated upstream
                 tracker,
                 new TestCoverageValidator(),
                 new ImpactAnalyzerService(solutionPath)
             );
+=======
+                tracker, new TestCoverageValidator(), new ImpactAnalyzerService(solutionPath));
+>>>>>>> Stashed changes
 
             var results = validator.ValidateChangedFiles(changedFiles, solutionPath);
 
@@ -194,13 +223,23 @@ namespace RequirementValidator
             Console.WriteLine($"\nValidating impacted requirements...\n");
 
             foreach (var result in results)
+<<<<<<< Updated upstream
             {
                 PrintResult(result.RequirementId, result);
             }
+=======
+                PrintResult(result.RequirementId, result);
+>>>>>>> Stashed changes
 
             Environment.Exit(results.Any(r => !r.IsValid) ? 1 : 0);
         }
 
+<<<<<<< Updated upstream
+=======
+        // -------------------------------------------------------
+        // UPDATED analyze-impact WITH EXACT LINE MAPPING OUTPUT
+        // -------------------------------------------------------
+>>>>>>> Stashed changes
         private static void AnalyzeImpact(string[] args)
         {
             if (args.Length < 2)
@@ -222,6 +261,7 @@ namespace RequirementValidator
             Console.WriteLine(new string('=', 60));
             Console.WriteLine($"Risk Level: {analysis.RiskLevel}");
 
+<<<<<<< Updated upstream
             if (analysis.ReverseDependencies.Any())
             {
                 Console.WriteLine("\nDependent code paths:");
@@ -237,6 +277,74 @@ namespace RequirementValidator
             Console.WriteLine($"\n✔ Analysis saved to: {outputFile}");
         }
 
+=======
+            // ----------------------------
+            // Print reverse dependencies
+            // ----------------------------
+            if (analysis.ReverseDependencies.Any())
+            {
+                Console.WriteLine("\nDependent code paths (files that use this code):");
+
+                foreach (var dep in analysis.ReverseDependencies.Take(10))
+                {
+                    var lines = dep.LineNumbers?.Distinct().OrderBy(n => n).Take(12).ToList() ?? new List<int>();
+
+                    string lineInfo = lines.Count > 0
+                        ? "lines " + string.Join(", ", lines)
+                        : "line(s) unknown";
+
+                    Console.WriteLine($"  - {dep.FilePath} [{lineInfo}] ({dep.Relationship})");
+                }
+            }
+
+            // ----------------------------
+            // PRINT EXACT CHANGED LINES
+            // ----------------------------
+            Console.WriteLine("\nChanged Line Blocks:");
+            foreach (var block in analysis.CodeChanges)
+            {
+                Console.WriteLine($"  • {block.FilePath}: {block.StartLine} → {block.EndLine}   ({block.Summary})");
+            }
+
+            // ----------------------------------------
+            // PRINT EXACT LINE-TO-LINE IMPACT MAPPING
+            // ----------------------------------------
+            Console.WriteLine("\nLine-Level Impact Mapping:");
+
+            if (analysis.LineImpacts.Count == 0)
+            {
+                Console.WriteLine("  (No line-level impacts computed)");
+            }
+            else
+            {
+                foreach (var li in analysis.LineImpacts)
+                {
+                    Console.WriteLine($"\nChanged line {li.ChangedLine}:");
+
+                    foreach (var imp in li.Impacts)
+                    {
+                        Console.WriteLine(
+                            $"   → {imp.FilePath} @ line {imp.LineNumber} ({imp.Relationship})"
+                        );
+                    }
+                }
+            }
+
+            // ----------------------------
+            // Save JSON output
+            // ----------------------------
+            var outputFile = $"impact-analysis-{Path.GetFileNameWithoutExtension(filePath)}.json";
+            File.WriteAllText(outputFile,
+                JsonConvert.SerializeObject(analysis, Formatting.Indented));
+
+            Console.WriteLine($"\n✔ Detailed analysis saved to: {outputFile}");
+        }
+
+        // ---------------------------------------
+        // HELPER COMMANDS
+        // ---------------------------------------
+
+>>>>>>> Stashed changes
         private static void LinkFileToRequirement(string[] args)
         {
             if (args.Length < 3)
@@ -256,10 +364,14 @@ namespace RequirementValidator
             Console.WriteLine($"\nRequirement: {requirementId}");
             Console.WriteLine(new string('-', 50));
 
+<<<<<<< Updated upstream
             if (result.IsValid)
                 Console.WriteLine("✔ VALID");
             else
                 Console.WriteLine("❌ INVALID");
+=======
+            Console.WriteLine(result.IsValid ? "✔ VALID" : "❌ INVALID");
+>>>>>>> Stashed changes
 
             if (result.Errors.Any())
             {

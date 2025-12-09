@@ -172,6 +172,14 @@
 //    }
 //}
 
+<<<<<<< Updated upstream
+=======
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+>>>>>>> Stashed changes
 using Microsoft.Build.Locator;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -181,6 +189,17 @@ using RequirementValidator.Models;
 
 namespace RequirementValidator.Services
 {
+<<<<<<< Updated upstream
+=======
+    /// <summary>
+    /// Deep dependency analyzer using Roslyn + MSBuild.
+    /// - Finds all symbols (types, methods, properties) declared in a file.
+    /// - For each symbol, finds references across the entire solution.
+    /// - Aggregates them per dependent file, with:
+    ///     * Relationship text (Calls method X, Uses type Y, ...)
+    ///     * Exact line numbers in the dependent file.
+    /// </summary>
+>>>>>>> Stashed changes
     public class DependencyAnalyzer
     {
         private readonly string _solutionPath;
@@ -193,6 +212,7 @@ namespace RequirementValidator.Services
 
             _solution = new Lazy<Solution>(() =>
             {
+<<<<<<< Updated upstream
                 // Ensure MSBuild is registered once
                 if (!MSBuildLocator.IsRegistered)
                 {
@@ -202,6 +222,24 @@ namespace RequirementValidator.Services
                         throw new Exception("Forced MSBuild path not found at: " + forcedPath);
 
                     MSBuildLocator.RegisterMSBuildPath(forcedPath);
+=======
+                // Ensure MSBuild is registered once.
+                if (!MSBuildLocator.IsRegistered)
+                {
+                    // If you have a specific MSBuild path, keep this.
+                    // Otherwise, fall back to defaults.
+                    var forcedPath = @"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin";
+
+                    if (Directory.Exists(forcedPath))
+                    {
+                        MSBuildLocator.RegisterMSBuildPath(forcedPath);
+                    }
+                    else
+                    {
+                        // Try automatic detection
+                        MSBuildLocator.RegisterDefaults();
+                    }
+>>>>>>> Stashed changes
                 }
 
                 var workspace = MSBuildWorkspace.Create();
@@ -214,13 +252,23 @@ namespace RequirementValidator.Services
         /// <summary>
         /// Returns all files that reference symbols declared in the given file.
         /// </summary>
+<<<<<<< Updated upstream
         public List<FileDependency> GetReverseDependencies(string relativeFilePath)
         {
             return GetReverseDependenciesAsync(relativeFilePath)
+=======
+        /// <param name="filePath">
+        /// File path of the changed file (can be absolute or relative).
+        /// </param>
+        public List<FileDependency> GetReverseDependencies(string filePath)
+        {
+            return GetReverseDependenciesAsync(filePath)
+>>>>>>> Stashed changes
                    .GetAwaiter()
                    .GetResult();
         }
 
+<<<<<<< Updated upstream
         private async Task<List<FileDependency>> GetReverseDependenciesAsync(string relativeFilePath)
         {
             var result = new Dictionary<string, FileDependency>(StringComparer.OrdinalIgnoreCase);
@@ -230,11 +278,25 @@ namespace RequirementValidator.Services
             // Find the document corresponding to the target file
             var doc = FindDocumentForPath(solution, relativeFilePath);
             if (doc == null)
+=======
+        private async Task<List<FileDependency>> GetReverseDependenciesAsync(string filePath)
+        {
+            var solution = _solution.Value;
+            var result = new Dictionary<string, FileDependency>(StringComparer.OrdinalIgnoreCase);
+
+            // Find the document corresponding to the target file
+            var targetDoc = FindDocumentForPath(solution, filePath);
+            if (targetDoc == null)
+>>>>>>> Stashed changes
             {
                 return result.Values.ToList();
             }
 
+<<<<<<< Updated upstream
             var semanticModel = await doc.GetSemanticModelAsync().ConfigureAwait(false);
+=======
+            var semanticModel = await targetDoc.GetSemanticModelAsync().ConfigureAwait(false);
+>>>>>>> Stashed changes
             if (semanticModel == null)
                 return result.Values.ToList();
 
@@ -243,7 +305,11 @@ namespace RequirementValidator.Services
             // Collect all declared symbols (classes, methods, properties, etc.) in the file
             var declaredSymbols = new List<ISymbol>();
 
+<<<<<<< Updated upstream
             // Classes / structs / records
+=======
+            // Types: classes, structs, records, interfaces
+>>>>>>> Stashed changes
             foreach (var typeDecl in root.DescendantNodes().OfType<TypeDeclarationSyntax>())
             {
                 var symbol = semanticModel.GetDeclaredSymbol(typeDecl);
@@ -251,7 +317,11 @@ namespace RequirementValidator.Services
                     declaredSymbols.Add(symbol);
             }
 
+<<<<<<< Updated upstream
             // Methods
+=======
+            // Methods (incl. constructors)
+>>>>>>> Stashed changes
             foreach (var methodDecl in root.DescendantNodes().OfType<BaseMethodDeclarationSyntax>())
             {
                 var symbol = semanticModel.GetDeclaredSymbol(methodDecl);
@@ -270,6 +340,11 @@ namespace RequirementValidator.Services
             if (declaredSymbols.Count == 0)
                 return result.Values.ToList();
 
+<<<<<<< Updated upstream
+=======
+            var solutionDir = Path.GetDirectoryName(_solutionPath);
+
+>>>>>>> Stashed changes
             // For each symbol, find references across the whole solution
             foreach (var symbol in declaredSymbols)
             {
@@ -285,12 +360,30 @@ namespace RequirementValidator.Services
                         if (refDoc == null || refDoc.FilePath == null)
                             continue;
 
+<<<<<<< Updated upstream
                         var refPath = NormalizePath(refDoc.FilePath);
 
                         // Skip references inside the same file
                         if (IsSameFile(refPath, relativeFilePath))
                             continue;
 
+=======
+                        // Skip references in the same file
+                        if (refDoc.Id == targetDoc.Id)
+                            continue;
+
+                        var refPathFull = refDoc.FilePath;
+                        string refPath = refPathFull;
+
+                        if (solutionDir != null)
+                        {
+                            // Make it relative to solution dir for nicer output
+                            refPath = Path.GetRelativePath(solutionDir, refPathFull);
+                        }
+
+                        refPath = NormalizePath(refPath);
+
+>>>>>>> Stashed changes
                         if (!result.TryGetValue(refPath, out var dep))
                         {
                             dep = new FileDependency
@@ -301,6 +394,16 @@ namespace RequirementValidator.Services
                             result[refPath] = dep;
                         }
 
+<<<<<<< Updated upstream
+=======
+                        // Line number of the usage
+                        var lineSpan = location.GetLineSpan();
+                        var lineNumber = lineSpan.StartLinePosition.Line + 1; // 1-based
+
+                        if (!dep.LineNumbers.Contains(lineNumber))
+                            dep.LineNumbers.Add(lineNumber);
+
+>>>>>>> Stashed changes
                         // Build a human-readable relationship
                         string relPart = symbol.Kind switch
                         {
@@ -311,13 +414,25 @@ namespace RequirementValidator.Services
                         };
 
                         if (string.IsNullOrEmpty(dep.Relationship))
+<<<<<<< Updated upstream
                             dep.Relationship = relPart;
                         else if (!dep.Relationship.Contains(relPart, StringComparison.OrdinalIgnoreCase))
                             dep.Relationship += $", {relPart}";
+=======
+                        {
+                            dep.Relationship = relPart;
+                        }
+                        else if (!dep.Relationship.Contains(relPart, StringComparison.OrdinalIgnoreCase))
+                        {
+                            // Append, avoid duplicates
+                            dep.Relationship += $", {relPart}";
+                        }
+>>>>>>> Stashed changes
                     }
                 }
             }
 
+<<<<<<< Updated upstream
             return result.Values.ToList();
         }
 
@@ -325,6 +440,18 @@ namespace RequirementValidator.Services
         {
             var normalizedTarget = NormalizePath(relativeFilePath);
             return string.Equals(normalizedRefPath, normalizedTarget, StringComparison.OrdinalIgnoreCase);
+=======
+            // Sort line numbers for each dependency
+            foreach (var dep in result.Values)
+            {
+                dep.LineNumbers = dep.LineNumbers
+                    .Distinct()
+                    .OrderBy(n => n)
+                    .ToList();
+            }
+
+            return result.Values.ToList();
+>>>>>>> Stashed changes
         }
 
         private static string NormalizePath(string path)
@@ -332,18 +459,43 @@ namespace RequirementValidator.Services
             return path.Replace('\\', '/');
         }
 
+<<<<<<< Updated upstream
         private Document? FindDocumentForPath(Solution solution, string relativeFilePath)
         {
             string normalized = NormalizePath(relativeFilePath);
+=======
+        /// <summary>
+        /// Finds the Roslyn document corresponding to the given path
+        /// (absolute or relative). Uses EndsWith matching so both "src/Foo.cs"
+        /// and "C:\repo\src\Foo.cs" work.
+        /// </summary>
+        private Document? FindDocumentForPath(Solution solution, string filePath)
+        {
+            string normalizedInput = NormalizePath(Path.GetFullPath(filePath));
+>>>>>>> Stashed changes
 
             foreach (var proj in solution.Projects)
             {
                 foreach (var doc in proj.Documents)
                 {
+<<<<<<< Updated upstream
                     if (doc.FilePath == null) continue;
 
                     var docPath = NormalizePath(doc.FilePath);
                     if (docPath.EndsWith(normalized, StringComparison.OrdinalIgnoreCase))
+=======
+                    if (doc.FilePath == null)
+                        continue;
+
+                    var docPath = NormalizePath(doc.FilePath);
+
+                    // exact full-path match
+                    if (string.Equals(docPath, normalizedInput, StringComparison.OrdinalIgnoreCase))
+                        return doc;
+
+                    // allow relative-ish matching
+                    if (docPath.EndsWith(NormalizePath(filePath), StringComparison.OrdinalIgnoreCase))
+>>>>>>> Stashed changes
                         return doc;
                 }
             }
@@ -353,3 +505,8 @@ namespace RequirementValidator.Services
     }
 }
 
+<<<<<<< Updated upstream
+=======
+
+
+>>>>>>> Stashed changes

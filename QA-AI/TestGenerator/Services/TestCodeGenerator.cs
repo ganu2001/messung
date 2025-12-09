@@ -1,78 +1,112 @@
+//using System;
+//using System.IO;
+//using System.Threading.Tasks;
+//using TestGenerator.Models;
+
+//namespace TestGenerator.Services
+//{
+//    /// <summary>
+//    /// Coordinates building prompts, calling LLM and writing generated tests to disk.
+//    /// </summary>
+//    public class TestCodeGenerator
+//    {
+//        private readonly ILLMService _llm;
+//        private readonly PromptBuilder _promptBuilder;
+//        private readonly CodeValidator _validator;
+
+//        public TestCodeGenerator(ILLMService llm, PromptBuilder promptBuilder, CodeValidator validator)
+//        {
+//            _llm = llm;
+//            _promptBuilder = promptBuilder;
+//            _validator = validator;
+//        }
+
+//        public async Task<TestGenerationResponse> GenerateUnitTestsAsync(TestGenerationRequest request)
+//        {
+//            var prompt = _promptBuilder.BuildUnitTestPrompt(request);
+//            var raw = await _llm.GenerateAsync(prompt);
+
+//            var fileName = $"{request.CodeContext.Classes[0].Name}Tests.cs";
+//            var result = new TestGenerationResponse
+//            {
+//                GeneratedCode = raw,
+//                FileName = fileName
+//            };
+
+//            // Validate syntax
+//            var (isValid, message) = _validator.ValidateCSharpCode(raw);
+//            result.IsValid = isValid;
+//            result.ValidationMessage = message;
+
+//            // If valid, write to disk
+//            if (isValid)
+//            {
+//                Directory.CreateDirectory(request.OutputDirectory);
+//                var filePath = Path.Combine(request.OutputDirectory, fileName);
+//                await File.WriteAllTextAsync(filePath, raw);
+//            }
+
+//            return result;
+//        }
+//    }
+//}
+
+
+
 using System;
 using System.IO;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using TestGenerator.Models;
 
 namespace TestGenerator.Services
 {
+    /// <summary>
+    /// Coordinates building prompts, calling LLM and writing generated tests to disk.
+    /// </summary>
     public class TestCodeGenerator
     {
-        private readonly ILLMService _llmService;
+        private readonly ILLMService _llm;
         private readonly PromptBuilder _promptBuilder;
         private readonly CodeValidator _validator;
-        private readonly dynamic _options;
 
-        public TestCodeGenerator(
-            ILLMService llmService,
-            PromptBuilder promptBuilder,
-            CodeValidator validator,
-            object options)
+        public TestCodeGenerator(ILLMService llm, PromptBuilder promptBuilder, CodeValidator validator)
         {
-            _llmService = llmService;
+            _llm = llm;
             _promptBuilder = promptBuilder;
             _validator = validator;
-            _options = options;
         }
 
-        public void GenerateTests(CodeContext context)
+        public async Task<TestGenerationResponse> GenerateUnitTestsAsync(TestGenerationRequest request)
         {
-            var testType = ResolveTestType(context);
-            var promptChunks = _promptBuilder.BuildPromptChunks(context, testType, (int)_options.ChunkSize);
+            var prompt = _promptBuilder.BuildUnitTestPrompt(request);
+            var raw = await _llm.GenerateAsync(prompt);
 
-            var accumulatedCode = string.Empty;
-            foreach (var chunk in promptChunks)
+            var fileName = $"{request.CodeContext.Classes[0].Name}Tests.cs";
+            var result = new TestGenerationResponse
             {
-                Console.WriteLine($"    Sending chunk {chunk.Index}/{chunk.Total} ({chunk.ScopeDescription})...");
-                var response = Task.Run(() => _llmService.GenerateTextAsync(chunk.Prompt)).GetAwaiter().GetResult();
-                accumulatedCode += ExtractCode(response) + Environment.NewLine + Environment.NewLine;
+                GeneratedCode = raw,
+                FileName = fileName
+            };
+
+            // Validate syntax
+            var (isValid, message) = _validator.ValidateCSharpCode(raw);
+            result.IsValid = isValid;
+            result.ValidationMessage = message;
+
+            // If valid, write to disk
+            if (isValid)
+            {
+                Directory.CreateDirectory(request.OutputDirectory);
+                var filePath = Path.Combine(request.OutputDirectory, fileName);
+
+                // .NET Framework doesn't support File.WriteAllTextAsync, so we use StreamWriter instead
+                using (var writer = new StreamWriter(filePath, false))
+                {
+                    await writer.WriteAsync(raw);
+                }
             }
 
-            if (!_options.SkipValidation)
-            {
-                var diagnostics = _validator.Validate(accumulatedCode);
-                if (!diagnostics.IsValid)
-                    throw new InvalidOperationException($"Generated code failed validation: {diagnostics.Message}");
-            }
-
-            var fileName = $"{context.Classes[0].Name}{testType}Tests.cs";
-            var targetFolder = Path.Combine(_options.OutputRoot, testType switch
-            {
-                "unit" => "Unit",
-                "integration" => "Integration",
-                "ui" => "UI",
-                _ => "Unit"
-            });
-
-            Directory.CreateDirectory(targetFolder);
-            var path = Path.Combine(targetFolder, fileName);
-            File.WriteAllText(path, accumulatedCode.Trim());
-            Console.WriteLine($"  ✔ Saved {fileName} -> {targetFolder}");
-        }
-
-        private static string ResolveTestType(CodeContext context)
-        {
-            if (context.IsWindowsFormsFile) return "ui";
-            return context.Classes.Count > 1 ? "integration" : "unit";
-        }
-
-        private static string ExtractCode(string response)
-        {
-            var fenceMatch = Regex.Match(response, "```csharp(?<code>.*?)```", RegexOptions.Singleline);
-            if (fenceMatch.Success)
-                return fenceMatch.Groups["code"].Value.Trim();
-
-            return response.Trim();
+            return result;
         }
     }
 }

@@ -1,70 +1,55 @@
 using System;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
-using TestGenerator.Models;
+using Newtonsoft.Json.Linq;
 
 namespace TestGenerator.Services
 {
-    public class OpenAIService : ILLMService, IDisposable
+    public class OpenAIService : ILLMService
     {
-        private readonly HttpClient _httpClient;
-        private readonly LLMOptions _options;
+        private readonly HttpClient _http = new();
+        private readonly string _apiKey;
+        private readonly string _apiBase;
 
-        public OpenAIService(LLMOptions options)
+        public OpenAIService(string apiKey = null, string apiBase = null)
         {
-            _options = options ?? throw new ArgumentNullException(nameof(options));
-            if (string.IsNullOrWhiteSpace(_options.ApiKey))
-                throw new InvalidOperationException("OpenAI API key is required.");
+            _apiKey = apiKey ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY");
 
-            _httpClient = new HttpClient
-            {
-                BaseAddress = new Uri("https://api.openai.com/v1/")
-            };
-            _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", _options.ApiKey);
+            // FIXED BASE URL
+            _apiBase = apiBase ?? "https://api.openai.com/v1";
+
+            if (string.IsNullOrEmpty(_apiKey))
+                throw new InvalidOperationException("OPENAI_API_KEY environment variable is not set.");
+
+            _http.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
         }
 
-        public async Task<string> GenerateTextAsync(string prompt)
+        public async Task<string> GenerateAsync(string prompt, int maxTokens = 2000)
         {
             var payload = new
             {
-                model = _options.Model,
-                temperature = _options.Temperature,
-                max_tokens = _options.MaxTokens,
-                messages = new[]
-                {
-                    new { role = "system", content = "You are a senior C# QA engineer specializing in xUnit, FluentAssertions, Moq, and FlaUI." },
+                model = "gpt-4o-mini",
+                messages = new[] {
+                    new { role = "system", content = "You are a C# testing expert that outputs compilable xUnit test files only." },
                     new { role = "user", content = prompt }
-                }
+                },
+                max_tokens = maxTokens,
+                temperature = 0.2
             };
 
-            var request = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
+            var json = JsonConvert.SerializeObject(payload);
 
-            for (var attempt = 1; attempt <= _options.RetryCount; attempt++)
-            {
-                var response = await _httpClient.PostAsync("chat/completions", request);
-                if (response.IsSuccessStatusCode)
-                {
-                    dynamic json = JsonConvert.DeserializeObject(await response.Content.ReadAsStringAsync());
-                    return (string)json.choices[0].message.content;
-                }
+            // FIXED ENDPOINT
+            var resp = await _http.PostAsync($"{_apiBase}/chat/completions",
+                new StringContent(json, Encoding.UTF8, "application/json"));
 
-                if ((int)response.StatusCode == 429 && attempt < _options.RetryCount)
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, attempt)));
-                    continue;
-                }
+            var responseText = await resp.Content.ReadAsStringAsync();
+            resp.EnsureSuccessStatusCode();
 
-                var body = await response.Content.ReadAsStringAsync();
-                throw new InvalidOperationException($"OpenAI request failed ({response.StatusCode}): {body}");
-            }
-
-            throw new InvalidOperationException("OpenAI request exhausted retries.");
+            var parsed = JObject.Parse(responseText);
+            return parsed["choices"]?[0]?["message"]?["content"]?.ToString() ?? string.Empty;
         }
-
-        public void Dispose() => _httpClient?.Dispose();
     }
 }

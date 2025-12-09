@@ -3470,7 +3470,6 @@ namespace XMPS2000
                                         "XMPS 2000", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         break;
                     }
-
                     RESISTANCETable_Values newVal = new RESISTANCETable_Values
                     {
                         Resistance = val.Resistance,
@@ -3506,7 +3505,7 @@ namespace XMPS2000
         {
             string currentScreenName = xm.CurrentScreen.ToString();
 
-            if (!currentScreenName.Contains("Tags"))
+            if (!currentScreenName.Contains("Taggs"))
                 return true;
 
             string selectedNode = this.formName;

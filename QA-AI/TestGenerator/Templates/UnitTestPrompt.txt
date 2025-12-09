@@ -1,13 +1,16 @@
-You are a C# QA expert. Generate xUnit tests that follow AAA, use FluentAssertions, and Moq for dependencies.
-
-File: {FilePath}
-Namespace: {Namespace}
-Classes + Methods:
-{ClassSummaries}
+You are a senior C# developer and testing expert. Generate compilable unit tests in C# using {TestFramework} and Moq/FluentAssertions where appropriate.
 
 Requirements:
-- Create one test class per production class.
-- Cover happy path, edge cases, and exception scenarios.
-- Use descriptive test method names (MethodUnderTest_Condition_Expectation).
-- Do not mock static methods.
-Return only compilable C# test code inside a single namespace mirroring XMPS2000.UnitTests.
+- Output only valid C# source for a single test file.
+- Put tests in namespace: {TestNamespace}
+- Name the test class: <ClassName>Tests (use first class in context)
+- Include using statements for xUnit and FluentAssertions if used.
+- Follow AAA pattern (Arrange/Act/Assert)
+- Cover happy path, one edge case, and one negative case per method (where applicable).
+- Ensure tests compile (no partial snippets).
+- Do NOT include any explanations or commentary — only the C# file content.
+
+Context:
+{ClassContext}
+
+Generate up to {MaxScenarios} scenarios per method.

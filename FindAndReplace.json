@@ -1,0 +1,156 @@
+[
+  {
+    "FilePath": "QA-AI/TestGenerator/Models/CodeContext.cs",
+    "ChangeType": 2,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.3894959+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Models/LLMOptions.cs",
+    "ChangeType": 2,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002291+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Models/PromptChunk.cs",
+    "ChangeType": 2,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002305+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Models/PromptTemplate.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002309+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Models/TestGenerationRequest.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002386+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Models/TestGenerationResponse.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002403+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Program.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002406+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Services/CodeValidator.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002411+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Services/ILLMService.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002413+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Services/OpenAIService.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002417+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Services/PromptBuilder.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002419+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "QA-AI/TestGenerator/Services/TestCodeGenerator.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002422+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "XMPS2000/FindAndReplaceLogic.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002426+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  },
+  {
+    "FilePath": "XMPS2000/frmMain.cs",
+    "ChangeType": 1,
+    "ModifiedClasses": [],
+    "ModifiedMethods": [],
+    "CommitHash": "STAGED",
+    "PreviousCommitHash": null,
+    "DetectedAt": "2025-11-25T12:32:18.4002429+05:30",
+    "IsCSharpFile": true,
+    "IsDesignerFile": false
+  }
+]
