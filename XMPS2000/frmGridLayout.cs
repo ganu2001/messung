@@ -1,23 +1,29 @@
-﻿lsusing LadderDrawing;
+﻿using DocumentFormat.OpenXml.Math;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Spreadsheet;
+using LadderDrawing;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
 using System.Drawing;
-using System.IO;
-using System.Drawing.Imaging;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Windows.Documents;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
+using XMPS2000.Bacnet;
 using XMPS2000.Configuration;
 using XMPS2000.Core;
+using XMPS2000.Core.App;
 using XMPS2000.Core.BacNet;
 using XMPS2000.Core.Base;
 using XMPS2000.Core.Devices;
@@ -31,9 +37,6 @@ using CheckBox = System.Windows.Forms.CheckBox;
 using Control = System.Windows.Forms.Control;
 using Panel = System.Windows.Forms.Panel;
 using TextBox = System.Windows.Forms.TextBox;
-using XMPS2000.Core.App;
-using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace XMPS2000
 {
@@ -190,7 +193,7 @@ namespace XMPS2000
                         foreach (DataGridViewColumn column in grdMain.Columns)
                         {
                             column.SortMode = DataGridViewColumnSortMode.NotSortable;
-                        }                     
+                        }
                         this.BeginInvoke(new Action(() =>
                         {
                             SetFocusAndScrollPosition_Resistance();
@@ -920,7 +923,7 @@ namespace XMPS2000
             mappingGrid.EnableHeadersVisualStyles = false;
             mappingGrid.DefaultCellStyle.SelectionBackColor = mappingGrid.DefaultCellStyle.BackColor;
             mappingGrid.DefaultCellStyle.SelectionForeColor = mappingGrid.DefaultCellStyle.ForeColor;
-            
+
             DataTable excelData = ExcelToDataTable(filepath);
             for (int c = 0; c < excelData.Columns.Count; c++)
             {
@@ -2736,7 +2739,7 @@ namespace XMPS2000
 
                     cntxdelete.Visible = xm.CurrentScreen.ToString().Contains("ResistanceValue");
 
-                    pasteCntx.Visible = (copiedTag != null && copiedTag.Count > 0 || cutTag != null && cutTag.Count > 0) ? true : false;                
+                    pasteCntx.Visible = (copiedTag != null && copiedTag.Count > 0 || cutTag != null && cutTag.Count > 0) ? true : false;
                     copyCntx.Visible = true;
                     cntxmain.Show(grdMain, new Point(e.X, e.Y));
                     var hit = grdMain.HitTest(e.X, e.Y);
@@ -3445,7 +3448,7 @@ namespace XMPS2000
                     XMPS.Instance.LoadedProject.ResistanceValues = new List<RESISTANCETable_Values>();
 
                 List<RESISTANCETable_Values> sourceList = null;
-             
+
                 if (cutTag != null && cutTag.OfType<RESISTANCETable_Values>().Any())
                 {
                     sourceList = cutTag.OfType<RESISTANCETable_Values>().ToList();
@@ -3470,6 +3473,7 @@ namespace XMPS2000
                                         "XMPS 2000", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         break;
                     }
+
                     RESISTANCETable_Values newVal = new RESISTANCETable_Values
                     {
                         Resistance = val.Resistance,
@@ -3480,7 +3484,7 @@ namespace XMPS2000
                     XMPS.Instance.LoadedProject.ResistanceValues.Add(newVal);
                     addedCount++;
                 }
-                OnShown(); 
+                OnShown();
             }
             catch (Exception ex)
             {
@@ -3505,7 +3509,7 @@ namespace XMPS2000
         {
             string currentScreenName = xm.CurrentScreen.ToString();
 
-            if (!currentScreenName.Contains("Taggs"))
+            if (!currentScreenName.Contains("Tags"))
                 return true;
 
             string selectedNode = this.formName;
@@ -4434,7 +4438,7 @@ namespace XMPS2000
             {
                 cutTagAndModbusRequests();
             }
-           
+
         }
         public void cutResistanceValues()
         {
@@ -4492,7 +4496,7 @@ namespace XMPS2000
                         Name = currentTableName
                     };
                     cutTag.Add(cutVal);
-                    if (rowIndex - 2 < allValuesForTable.Count) 
+                    if (rowIndex - 2 < allValuesForTable.Count)
                     {
                         var itemToRemove = allValuesForTable[rowIndex];
                         XMPS.Instance.LoadedProject.ResistanceValues.Remove(itemToRemove);
@@ -4500,7 +4504,7 @@ namespace XMPS2000
                     }
                 }
 
-                OnShown(); 
+                OnShown();
             }
             catch (Exception ex)
             {

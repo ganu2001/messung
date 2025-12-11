@@ -2480,7 +2480,7 @@ namespace XMPS2000
                             {
                                 var disOpcodes = new List<string>() { "0390", "03A2", "03B2", "03C2", "9999" };
                                 //make tag retentive and create retentive address
-                                if (opcodenm.Contains("RTON"))
+                                if (opcodenm.Contains("RON"))
                                 {
                                     List<string> inputAddressList = new List<string>();
                                     foreach (string inputs in rung.Split(' ').Where(x => x.Contains("OP:") || x.Contains("OP:")))

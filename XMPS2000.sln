@@ -6,6 +6,10 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XMPS2000", "XMPS2000\XMPS2000.csproj", "{495F1C8D-23AD-4498-A7A1-35422F3E740D}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{CB2CC0A8-1D90-4F07-A94D-2FF091711BCE}"
+	ProjectSection(SolutionItems) = preProject
+		Test = Test
+		QA-AI\Test\Test.csproj = QA-AI\Test\Test.csproj
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XMPS2000.Core", "XMPS2000.Core\XMPS2000.Core.csproj", "{B2A25334-1AA1-4248-BA04-E94E3B44A8E8}"
 EndProject
@@ -28,6 +32,8 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TestGenerator", "QA-AI\TestGenerator\TestGenerator.csproj", "{16F4B95B-3447-4565-AC64-81853FC66D58}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RequirementValidator", "QA-AI\RequirementValidator\RequirementValidator.csproj", "{0428E13D-A00F-F754-2D14-D0C4063440F1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test", "QA-AI\Test\Test.csproj", "{B7043F45-AF84-20EE-5CD8-AC9AA4EB0543}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -105,6 +111,14 @@ Global
 		{0428E13D-A00F-F754-2D14-D0C4063440F1}.Release|Any CPU.Build.0 = Release|Any CPU
 		{0428E13D-A00F-F754-2D14-D0C4063440F1}.Release|x86.ActiveCfg = Release|Any CPU
 		{0428E13D-A00F-F754-2D14-D0C4063440F1}.Release|x86.Build.0 = Release|Any CPU
+		{B7043F45-AF84-20EE-5CD8-AC9AA4EB0543}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7043F45-AF84-20EE-5CD8-AC9AA4EB0543}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7043F45-AF84-20EE-5CD8-AC9AA4EB0543}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B7043F45-AF84-20EE-5CD8-AC9AA4EB0543}.Debug|x86.Build.0 = Debug|Any CPU
+		{B7043F45-AF84-20EE-5CD8-AC9AA4EB0543}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7043F45-AF84-20EE-5CD8-AC9AA4EB0543}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7043F45-AF84-20EE-5CD8-AC9AA4EB0543}.Release|x86.ActiveCfg = Release|Any CPU
+		{B7043F45-AF84-20EE-5CD8-AC9AA4EB0543}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
