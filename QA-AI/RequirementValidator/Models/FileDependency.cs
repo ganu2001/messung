@@ -1,17 +1,4 @@
-<<<<<<< Updated upstream
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace RequirementValidator.Models
-{
-    public class FileDependency
-    {
-        public string FilePath { get; set; }
-        public string Relationship { get; set; }
-=======
 ﻿using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
@@ -42,6 +29,5 @@ namespace RequirementValidator.Models
         /// Detailed call-site information: exact method + line number.
         /// </summary>
         public List<CallSite> CallSites { get; set; } = new();
->>>>>>> Stashed changes
     }
 }
